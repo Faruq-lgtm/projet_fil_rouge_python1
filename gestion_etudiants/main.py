@@ -195,11 +195,11 @@ while True:
     elif choix == "3":
         rechercher_etudiant()
     elif choix == "4":
-        print("Fonctionnalité prévue pour la partie 6.")
+        print("saisir_notes()")
     elif choix == "5":
-        print("Fonctionnalité prévue pour la partie 7.")
+        print("generer_bulletin()")
     elif choix == "6":
-        print("Fonctionnalité prévue pour la partie 8.")
+        print("statistiques_classe()")
     elif choix == "7":
         print("\nMerci d'avoir utilisé notre application. Au revoir.")
         break
@@ -213,3 +213,126 @@ while True:
         nombre_etudiants()
     else:
         print("Choix invalide. Veuillez réessayer.")
+
+
+MATIERES = ("Python", "Mathématiques", "Anglais")
+SEUIL_ADMISSION = 10   # moyenne minimale pour être admi
+
+
+def trouver_etudiant(matricule):
+    for etudiant in etudiants:
+        if etudiant["matricule"] == matricule:
+            return etudiant
+    return None
+
+
+# Q12a et Q12b : demander une note et vérifier qu'elle est entre 0 et 20
+def saisir_une_note(matiere):
+    while True:
+        texte = input("Note en " + matiere + " (0 à 20) : ").strip().replace(",", ".")
+        if texte.replace(".", "", 1).isdecimal():
+            note = float(texte)
+            if 0 <= note <= 20:
+                return note
+        print("Erreur : saisissez un nombre entre 0 et 20.")
+
+
+# Q12c : les notes sont rangées dans un dictionnaire {matière: note}
+def saisir_notes():
+    etudiant = trouver_etudiant(input("Matricule : ").strip().upper())
+    if etudiant is None:
+        print("Aucun étudiant ne possède ce matricule.")
+        return
+
+    notes = {}
+    for matiere in MATIERES:
+        notes[matiere] = saisir_une_note(matiere)
+    etudiant["notes"] = notes
+    print("Notes enregistrées. Moyenne :", f"{calculer_moyenne(notes):.2f}")
+
+
+# Q12d : moyenne d'un étudiant
+def calculer_moyenne(notes):
+    return sum(notes.values()) / len(notes)
+
+
+# ============================================================
+# PARTIE 7 : bulletin de notes (question 13)
+# ============================================================
+def generer_bulletin():
+    etudiant = trouver_etudiant(input("Matricule : ").strip().upper())
+    if etudiant is None:
+        print("Aucun étudiant ne possède ce matricule.")
+        return
+    if not etudiant.get("notes"):
+        print("Cet étudiant n'a pas encore de notes (option 4).")
+        return
+
+    moyenne = calculer_moyenne(etudiant["notes"])
+    if moyenne >= SEUIL_ADMISSION:
+        decision = "ADMIS"
+    else:
+        decision = "AJOURNE"
+
+    print("\n==================================")
+    print("         BULLETIN DE NOTES")
+    print("==================================")
+    print("Matricule :", etudiant["matricule"])
+    print("Nom       :", etudiant["nom"])
+    print("Prénom    :", etudiant["prenom"])
+    print()
+    print(f"{'Matières':<20}{'Notes':>6}")
+    print("-" * 34)
+    for matiere, note in etudiant["notes"].items():
+        print(f"{matiere:<20}{note:>6.2f}")
+    print("-" * 34)
+    print(f"{'Moyenne générale':<20}{moyenne:>6.2f}")
+    print("Décision :", decision)
+    print("==================================")
+
+
+# ============================================================
+# PARTIE 8 : statistiques de la classe (question 14)
+# ============================================================
+def statistiques_classe():
+    moyennes = []          # moyennes des étudiants évalués
+    admis = 0
+    for etudiant in etudiants:
+        if etudiant.get("notes"):
+            moyenne = calculer_moyenne(etudiant["notes"])
+            moyennes.append(moyenne)
+            if moyenne >= SEUIL_ADMISSION:
+                admis += 1
+
+    print("\n==================================")
+    print("     STATISTIQUES DE LA CLASSE")
+    print("==================================")
+    print("Nombre d'étudiants :", len(etudiants))
+    print("Étudiants évalués :", len(moyennes))
+    if len(moyennes) == 0:
+        print("Aucune note enregistrée : pas de statistiques.")
+        print("==================================")
+        return
+
+    print("Étudiants admis :", admis)
+    print("Étudiants ajournés :", len(moyennes) - admis)
+    print(f"Moyenne de la classe : {sum(moyennes) / len(moyennes):.2f}")
+    print(f"Meilleure moyenne : {max(moyennes):.2f}")
+    print(f"Plus faible moyenne : {min(moyennes):.2f}")
+    print("Étudiants ayant une moyenne >= 15 :")
+    for etudiant in etudiants:
+        if etudiant.get("notes") and calculer_moyenne(etudiant["notes"]) >= 15:
+            print(f"- {etudiant['prenom']} {etudiant['nom']} : {calculer_moyenne(etudiant['notes']):.2f}")
+    print("==================================")
+
+
+# ============================================================
+# PARTIE 9 : fonctions (questions 15 et 16)
+# ============================================================
+# Q15 : le programme est refactorisé en fonctions : ajouter_etudiant, afficher_etudiants,
+# rechercher_etudiant, saisir_notes, calculer_moyenne, generer_bulletin,
+# statistiques_classe et afficher_menu (définies dans les parties ci-dessus).
+
+# Q16 : fonction lambda qui calcule la moyenne de trois notes, et son test
+moyenne_3_notes = lambda a, b, c: (a + b + c) / 3
+print("Test lambda : moyenne de 15, 12 et 16 =", f"{moyenne_3_notes(15, 12, 16):.2f}")
